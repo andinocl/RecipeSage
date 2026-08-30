@@ -35,6 +35,30 @@ h2.recipeTitle {
   margin-top: 0 !important;
 }
 
+.translationToggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+
+  ion-chip {
+    margin: 0;
+    cursor: pointer;
+    min-height: 24px;
+  }
+
+  &.translationLoading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .translationError {
+    color: var(--ion-color-danger, #eb445a);
+    font-size: 0.85rem;
+  }
+}
+
 .ingredientsInstructionsGrid {
   display: flex;
   flex-wrap: wrap;

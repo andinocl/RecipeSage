@@ -11,6 +11,7 @@ export * from "./categorize/getShoppingListItemGroupTitles";
 export * from "./email/sendPasswordResetEmail";
 
 export * from "./jobs/getJobResultCode";
+export * from "./libretranslate/translateTexts";
 export * from "./jobs/importJobFinishCommon";
 export * from "./jobs/importJobSetupCommon";
 

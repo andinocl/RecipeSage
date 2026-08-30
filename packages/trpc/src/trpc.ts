@@ -54,6 +54,7 @@ const RATE_LIMIT_TIER_BY_PATH: [string, RateLimitTier][] = [
   ["users.signInWithDesktopGoogle", "auth"],
   ["ml.", "ai"],
   ["assistant.", "ai"],
+  ["translations.", "ai"],
   ["recipes.searchRecipes", "search"],
   ["recipes.searchRecipesByIngredients", "search"],
   ["discover.searchDiscoverRecipes", "search"],

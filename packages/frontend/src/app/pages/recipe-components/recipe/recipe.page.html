@@ -28,7 +28,35 @@
           </ion-thumbnail>
         }
         <ion-label dir="auto">
-          <h2 class="recipeTitle ion-text-wrap">{{ recipe.title }}</h2>
+          <h2 class="recipeTitle ion-text-wrap">{{ displayTitle }}</h2>
+          <div
+            class="translationToggle"
+            [class.translationLoading]="translationLoading"
+          >
+            <ion-chip
+              [outline]="translationLang !== null"
+              (click)="setTranslationLang(null)"
+            >
+              {{ "pages.recipeDetails.translation.original" | translate }}
+            </ion-chip>
+            <ion-chip
+              [outline]="translationLang !== 'en'"
+              (click)="setTranslationLang('en')"
+            >
+              EN
+            </ion-chip>
+            <ion-chip
+              [outline]="translationLang !== 'es'"
+              (click)="setTranslationLang('es')"
+            >
+              ES
+            </ion-chip>
+            @if (translationError) {
+              <span class="translationError">{{
+                "pages.recipeDetails.translation.error" | translate
+              }}</span>
+            }
+          </div>
           @if (
             recipe.rating ||
             recipe.source ||
@@ -72,7 +100,7 @@
                   <ion-col class="ion-no-padding" size="auto">
                     <p class="ion-text-wrap">
                       <b>{{ "pages.recipeDetails.activeTime" | translate }}: </b
-                      >{{ recipe.activeTime }}
+                      >{{ displayActiveTime }}
                     </p>
                   </ion-col>
                 }
@@ -80,7 +108,7 @@
                   <ion-col class="ion-no-padding" size="auto">
                     <p class="ion-text-wrap">
                       <b>{{ "pages.recipeDetails.totalTime" | translate }}: </b
-                      >{{ recipe.totalTime }}
+                      >{{ displayTotalTime }}
                     </p>
                   </ion-col>
                 }
@@ -88,14 +116,14 @@
                   <ion-col class="ion-no-padding" size="auto">
                     <p class="ion-text-wrap">
                       <b>{{ "pages.recipeDetails.yield" | translate }}: </b
-                      >{{ recipe.yield }}
+                      >{{ displayYield }}
                     </p>
                   </ion-col>
                 }
               </ion-row>
             </ion-grid>
           }
-          <p dir="auto" class="ion-text-wrap">{{ recipe.description }}</p>
+          <p dir="auto" class="ion-text-wrap">{{ displayDescription }}</p>
         </ion-label>
       </ion-item>
       @if (
@@ -139,7 +167,7 @@
                 <ion-col class="ion-no-padding" size="auto">
                   <p>
                     <b>{{ "pages.recipeDetails.activeTime" | translate }}: </b
-                    >{{ recipe.activeTime }}
+                    >{{ displayActiveTime }}
                   </p>
                 </ion-col>
               }
@@ -147,7 +175,7 @@
                 <ion-col class="ion-no-padding" size="auto">
                   <p>
                     <b>{{ "pages.recipeDetails.totalTime" | translate }}: </b
-                    >{{ recipe.totalTime }}
+                    >{{ displayTotalTime }}
                   </p>
                 </ion-col>
               }
@@ -155,7 +183,7 @@
                 <ion-col class="ion-no-padding" size="auto">
                   <p>
                     <b>{{ "pages.recipeDetails.yield" | translate }}: </b
-                    >{{ recipe.yield }}
+                    >{{ displayYield }}
                   </p>
                 </ion-col>
               }

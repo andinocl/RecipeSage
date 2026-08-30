@@ -48,6 +48,7 @@ import {
 import { System } from "@recipesage/unitz-ts";
 import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { RatingComponent } from "../../../components/rating/rating.component";
@@ -159,6 +160,11 @@ export class RecipePage {
   decimalNotationMode: DecimalNotation = ".";
   unitSystem: UnitSystem = "original";
 
+  translationLang: "en" | "es" | null = null;
+  translation: RouterOutputs["translations"]["getTranslation"] | null = null;
+  translationLoading = false;
+  translationError = false;
+
   labelGroupIds: string[] = [];
   labelGroupById: Record<
     string,
@@ -241,6 +247,9 @@ export class RecipePage {
     this.notes = undefined;
     this.similarRecipes = [];
     this.linkedRecipes = [];
+    this.translationLang = null;
+    this.translation = null;
+    this.translationError = false;
 
     this.loadWithBar();
 
@@ -508,17 +517,23 @@ export class RecipePage {
     );
     this.decimalNotationMode = decimalNotationMode;
 
-    this.ingredients = parseIngredients(this.recipe.ingredients, this.scale, {
+    const ingredientsText =
+      this.translation?.ingredients ?? this.recipe.ingredients;
+    const instructionsText =
+      this.translation?.instructions ?? this.recipe.instructions;
+    const notesText = this.translation?.notes ?? this.recipe.notes;
+
+    this.ingredients = parseIngredients(ingredientsText, this.scale, {
       targetSystem,
       decimalNotationMode,
     });
-    this.instructions = parseInstructions(
-      this.recipe.instructions,
-      this.scale,
-      { targetSystem, decimalNotationMode, images: this.getInlineImageRefs() },
-    );
-    if (this.recipe.notes && this.recipe.notes.length > 0) {
-      this.notes = parseNotes(this.recipe.notes, this.scale, {
+    this.instructions = parseInstructions(instructionsText, this.scale, {
+      targetSystem,
+      decimalNotationMode,
+      images: this.getInlineImageRefs(),
+    });
+    if (notesText && notesText.length > 0) {
+      this.notes = parseNotes(notesText, this.scale, {
         targetSystem,
         decimalNotationMode,
         images: this.getInlineImageRefs(),
@@ -529,6 +544,60 @@ export class RecipePage {
     } else {
       this.notes = undefined;
     }
+  }
+
+  get displayTitle(): string {
+    return this.translation?.title ?? this.recipe?.title ?? "";
+  }
+
+  get displayDescription(): string {
+    return this.translation?.description ?? this.recipe?.description ?? "";
+  }
+
+  get displayYield(): string {
+    return this.translation?.yield ?? this.recipe?.yield ?? "";
+  }
+
+  get displayActiveTime(): string {
+    return this.translation?.activeTime ?? this.recipe?.activeTime ?? "";
+  }
+
+  get displayTotalTime(): string {
+    return this.translation?.totalTime ?? this.recipe?.totalTime ?? "";
+  }
+
+  async setTranslationLang(lang: "en" | "es" | null) {
+    if (this.translationLoading || this.translationLang === lang) return;
+
+    this.translationLang = lang;
+    this.translationError = false;
+
+    if (!lang) {
+      this.translation = null;
+      this.applyScale();
+      return;
+    }
+
+    this.translationLoading = true;
+    const response =
+      await this.serverActionsService.translations.getTranslation(
+        { recipeId: this.recipeId, targetLang: lang },
+        {
+          "*": () => {
+            this.translationError = true;
+          },
+        },
+      );
+    this.translationLoading = false;
+
+    // The user may have switched language (or back to original) again
+    // while the request was in flight; don't clobber a newer selection.
+    if (this.translationLang !== lang) return;
+
+    if (!response) return;
+
+    this.translation = response;
+    this.applyScale();
   }
 
   private getInlineImageRefs(): { url: string }[] {

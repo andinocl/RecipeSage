@@ -114,6 +114,11 @@ export const config = {
         "google/gemini-2.5-flash",
     },
   },
+  translate: {
+    // Base URL of a LibreTranslate instance, e.g. http://libretranslate:5000/
+    // Recipe translation is unavailable (getTranslation throws) if unset.
+    libretranslateUrl: getEnvString("LIBRETRANSLATE_URL", []),
+  },
 };
 
 if (

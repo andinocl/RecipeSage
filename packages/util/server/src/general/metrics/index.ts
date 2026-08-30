@@ -175,6 +175,17 @@ export const metrics = {
     help: "Rate limiting is enabled but the client IP could not be resolved, so the request was allowed through unlimited. A sustained nonzero rate indicates a trust proxy or client IP header misconfiguration",
     labelNames: [],
   }),
+
+  recipeTranslated: new client.Counter({
+    name: "recipe_translated",
+    help: "A recipe was translated (cache miss/stale) via the configured translation engine",
+    labelNames: ["target_lang", "engine"],
+  }),
+  recipeTranslationFailed: new client.Counter({
+    name: "recipe_translation_failed",
+    help: "A recipe translation request to the translation engine failed",
+    labelNames: ["target_lang", "engine"],
+  }),
 };
 
 // Collect default system metrics (such as memory/cpu usage)
