@@ -29,34 +29,36 @@
         }
         <ion-label dir="auto">
           <h2 class="recipeTitle ion-text-wrap">{{ displayTitle }}</h2>
-          <div
-            class="translationToggle"
-            [class.translationLoading]="translationLoading"
-          >
-            <ion-chip
-              [outline]="translationLang !== null"
-              (click)="setTranslationLang(null)"
+          @if (isLoggedIn) {
+            <div
+              class="translationToggle"
+              [class.translationLoading]="translationLoading"
             >
-              {{ "pages.recipeDetails.translation.original" | translate }}
-            </ion-chip>
-            <ion-chip
-              [outline]="translationLang !== 'en'"
-              (click)="setTranslationLang('en')"
-            >
-              EN
-            </ion-chip>
-            <ion-chip
-              [outline]="translationLang !== 'es'"
-              (click)="setTranslationLang('es')"
-            >
-              ES
-            </ion-chip>
-            @if (translationError) {
-              <span class="translationError">{{
-                "pages.recipeDetails.translation.error" | translate
-              }}</span>
-            }
-          </div>
+              <ion-chip
+                [outline]="translationLang !== null"
+                (click)="setTranslationLang(null)"
+              >
+                {{ "pages.recipeDetails.translation.original" | translate }}
+              </ion-chip>
+              <ion-chip
+                [outline]="translationLang !== 'en'"
+                (click)="setTranslationLang('en')"
+              >
+                EN
+              </ion-chip>
+              <ion-chip
+                [outline]="translationLang !== 'es'"
+                (click)="setTranslationLang('es')"
+              >
+                ES
+              </ion-chip>
+              @if (translationError) {
+                <span class="translationError">{{
+                  "pages.recipeDetails.translation.error" | translate
+                }}</span>
+              }
+            </div>
+          }
           @if (
             recipe.rating ||
             recipe.source ||

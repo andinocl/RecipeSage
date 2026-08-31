@@ -7,9 +7,9 @@ const { translateTextsMock } = vi.hoisted(() => ({
   translateTextsMock: vi.fn(),
 }));
 
-vi.mock("@recipesage/util/server/general", async (importOriginal) => {
+vi.mock("@recipesage/util/server/ml", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("@recipesage/util/server/general")>();
+    await importOriginal<typeof import("@recipesage/util/server/ml")>();
   return {
     ...actual,
     translateTexts: (...args: unknown[]) => translateTextsMock(...args),
@@ -61,7 +61,7 @@ describe("getTranslation", () => {
         },
       });
       expect(cached).not.toBeNull();
-      expect(cached?.engine).toEqual("libretranslate");
+      expect(cached?.engine).toEqual("ai");
 
       await prisma.recipeTranslation.deleteMany({
         where: { recipeId: recipe.id },

@@ -1,13 +1,12 @@
 import { prisma } from "@recipesage/prisma";
-import {
-  translateTexts,
-  TranslationUnavailableError,
-} from "@recipesage/util/server/general";
-import { publicProcedure } from "../../trpc";
+import { translateTexts } from "@recipesage/util/server/ml";
+import { recordCreditsSpent } from "@recipesage/util/server/general";
+import { assertCreditsAvailableTrpc } from "@recipesage/util/server/trpc";
+import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-const TRANSLATION_ENGINE = "libretranslate";
+const TRANSLATION_ENGINE_PREFIX = "ai";
 
 // Fields translated as single units, in a fixed order so the flat text
 // array sent to the translation engine can be reassembled positionally.
@@ -36,7 +35,7 @@ const translationOutputSchema = z.object({
   translatedAt: z.date(),
 });
 
-export const getTranslation = publicProcedure
+export const getTranslation = authenticatedProcedure
   .meta({
     openapi: {
       method: "POST",
@@ -54,7 +53,7 @@ export const getTranslation = publicProcedure
     }),
   )
   .output(translationOutputSchema)
-  .mutation(async ({ input }) => {
+  .mutation(async ({ ctx, input }) => {
     const recipe = await prisma.recipe.findUnique({
       where: { id: input.recipeId },
       select: {
@@ -101,6 +100,10 @@ export const getTranslation = publicProcedure
       };
     }
 
+    // Only spend credits (and hit the AI provider) on an actual cache
+    // miss/staleness -- a cache hit above returns before this point.
+    await assertCreditsAvailableTrpc(ctx.session.userId, "recipeTranslation");
+
     const ingredientLines = recipe.ingredients.split(lineSplitRegex);
     const instructionLines = recipe.instructions.split(lineSplitRegex);
 
@@ -114,19 +117,14 @@ export const getTranslation = publicProcedure
     try {
       translated = await translateTexts(textsToTranslate, input.targetLang);
     } catch (e) {
-      if (e instanceof TranslationUnavailableError) {
-        throw new TRPCError({
-          message: e.message,
-          code: "SERVICE_UNAVAILABLE",
-          cause: e,
-        });
-      }
       throw new TRPCError({
         message: "Failed to translate recipe",
         code: "INTERNAL_SERVER_ERROR",
         cause: e,
       });
     }
+
+    await recordCreditsSpent(ctx.session.userId, "recipeTranslation");
 
     const translatedScalars = translated.slice(0, SCALAR_FIELDS.length);
     const translatedIngredientLines = translated.slice(
@@ -158,14 +156,14 @@ export const getTranslation = publicProcedure
         ingredients: translatedIngredients,
         instructions: translatedInstructions,
         sourceUpdatedAt: recipe.updatedAt,
-        engine: TRANSLATION_ENGINE,
+        engine: TRANSLATION_ENGINE_PREFIX,
       },
       update: {
         ...translatedScalarFields,
         ingredients: translatedIngredients,
         instructions: translatedInstructions,
         sourceUpdatedAt: recipe.updatedAt,
-        engine: TRANSLATION_ENGINE,
+        engine: TRANSLATION_ENGINE_PREFIX,
       },
     });
 
