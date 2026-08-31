@@ -11,6 +11,8 @@
 #
 # Validated in-session: `nx run-many --target=build --projects=backend,cli,queue-worker`
 # produces working dist/apps/{backend,cli,queue-worker} output from a clean checkout.
+# Built by .github/workflows/build-food-dev-images.yml on GitHub's runners
+# rather than locally, so this doesn't need to run on a memory-constrained host.
 
 FROM node:24.13-alpine
 
