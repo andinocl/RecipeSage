@@ -36,6 +36,12 @@ COPY packages packages
 ENV NX_SKIP_NX_CACHE=true
 ENV NX_NO_CLOUD=true
 
+# The frontend transitively imports types from @recipesage/prisma; without
+# this, its generated client directory doesn't exist and the build fails
+# with "has no exported member" TS errors (found the hard way in CI, since
+# a local checkout that had already run this once masked the gap).
+RUN pnpm exec prisma generate
+
 RUN pnpm exec nx run frontend:build:selfhost
 
 FROM nginx:alpine
