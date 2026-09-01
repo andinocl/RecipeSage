@@ -122,6 +122,7 @@
                 "input": "src/index.selfhost.html",
                 "output": "index.html"
               },
+              "baseHref": "/",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

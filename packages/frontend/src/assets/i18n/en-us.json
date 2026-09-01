@@ -246,6 +246,8 @@
 
   "pages.recipeDetails.tabTitle": "Recipe Details - RecipeSage",
   "pages.recipeDetails.pageTitle": "Recipe Details",
+  "pages.recipeDetails.translation.original": "Original",
+  "pages.recipeDetails.translation.error": "Translation unavailable, please try again",
   "pages.recipeDetails.rating": "Rating",
   "pages.recipeDetails.untitled": "Untitled",
   "pages.recipeDetails.source": "Source",

@@ -306,6 +306,7 @@ model Recipe {
   shoppingListItems ShoppingListItem[]
   discoverRecipes   DiscoverRecipe[]
   discoverRecipeSave DiscoverRecipeSave?
+  recipeTranslations RecipeTranslation[]
   tsv               Unsupported("tsvector")?
 
   @@index([userId], map: "recipes_user_id")
@@ -315,6 +316,36 @@ model Recipe {
   @@index([userId, folder, title], map: "recipes_user_folder_title")
   @@index([userId(ops: raw("uuid_ops")), tsv], type: Gin, map: "recipes_user_tsv_idx")
   @@map("Recipes")
+}
+
+// Caches a machine-translated copy of a recipe's viewable fields for a given
+// target language. Never overwrites the original Recipe row. Rows are
+// considered stale (and are retranslated) once sourceUpdatedAt falls behind
+// the parent Recipe's updatedAt.
+model RecipeTranslation {
+  id           String   @id @default(uuid()) @db.Uuid
+  recipeId     String   @db.Uuid
+  targetLang   String   @db.VarChar(8)
+
+  title        String
+  description  String
+  yield        String
+  activeTime   String
+  totalTime    String
+  notes        String
+  ingredients  String
+  instructions String
+
+  sourceUpdatedAt DateTime @db.Timestamptz(6)
+  engine          String   @db.VarChar(64)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, targetLang], map: "recipe_translations_recipe_id_target_lang")
+  @@map("RecipeTranslations")
 }
 
 model DiscoverRecipe {

@@ -144,6 +144,8 @@
     "pages.homepopover.labelNull": "Aún no ha creado una etiqueta. Puede crear una a partir de los detalles de una receta.",
     "pages.homepopover.unlabeled": "Sólo sin etiqueta",
     "pages.recipeDetails.pageTitle": "Detalles de la receta",
+    "pages.recipeDetails.translation.original": "Original",
+    "pages.recipeDetails.translation.error": "Traducción no disponible, inténtalo de nuevo",
     "pages.recipeDetails.rating": "Valoración",
     "pages.recipeDetails.source": "Fuente",
     "pages.recipeDetails.activeTime": "Tiempo de preparación",

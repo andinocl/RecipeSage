@@ -6,3 +6,4 @@ export * from "./documentToRecipe";
 export * from "./textToRecipe";
 export * from "./textToNutrition";
 export * from "./moderateDiscoverRecipe";
+export * from "./translateTexts";

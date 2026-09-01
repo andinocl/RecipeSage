@@ -18,7 +18,8 @@ export type LLMRetryCategory =
   | "text_to_recipe"
   | "text_to_nutrition"
   | "vision_to_recipe"
-  | "moderate_discover_recipe";
+  | "moderate_discover_recipe"
+  | "translate_recipe_fields";
 
 const retryReason = (error: unknown): string | undefined => {
   if (NoObjectGeneratedError.isInstance(error)) return "no_object";

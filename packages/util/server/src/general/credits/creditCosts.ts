@@ -14,6 +14,7 @@ export const CreditOperations = {
   ImportPdfs: "importPdfs",
   ImportImages: "importImages",
   AssistantMessage: "assistantMessage",
+  RecipeTranslation: "recipeTranslation",
 } as const;
 
 export type CreditOperation =
@@ -32,4 +33,5 @@ export const CREDIT_COSTS: Record<CreditOperation, number> = {
   importPdfs: 4,
   importImages: 4,
   assistantMessage: 1,
+  recipeTranslation: 1,
 };

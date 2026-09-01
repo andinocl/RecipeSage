@@ -112,6 +112,9 @@ export const config = {
       assistantLow:
         getEnvString("AI_MODEL_ASSISTANT_LOW", Environment.AllRuntime) ||
         "google/gemini-2.5-flash",
+      translate:
+        getEnvString("AI_MODEL_TRANSLATE", Environment.AllRuntime) ||
+        "google/gemini-2.5-flash-lite",
     },
   },
 };

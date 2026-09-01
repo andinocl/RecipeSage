@@ -18,6 +18,7 @@ import { paymentsRouter } from "./procedures/payments/paymentsRouter";
 import { imagesRouter } from "./procedures/images/imagesRouter";
 import { messagesRouter } from "./procedures/messages/messagesRouter";
 import { discoverRouter } from "./procedures/discover/discoverRouter";
+import { translationsRouter } from "./procedures/translations/translationsRouter";
 
 export const appRouter = router({
   discover: discoverRouter,
@@ -33,6 +34,7 @@ export const appRouter = router({
   jobs: jobsRouter,
   images: imagesRouter,
   messages: messagesRouter,
+  translations: translationsRouter,
 });
 
 export const trpcExpressMiddleware = createExpressMiddleware({
