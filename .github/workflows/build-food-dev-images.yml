@@ -45,7 +45,9 @@ jobs:
           context: .
           file: docker/selfhost-api.Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/recipesage-selfhost-api:food-dev
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/recipesage-selfhost-api:food-dev
+            ghcr.io/${{ github.repository_owner }}/recipesage-selfhost-api:sha-${{ github.sha }}
           build-args: |
             VERSION=food-dev
           cache-from: type=gha,scope=food-dev-api
@@ -69,6 +71,8 @@ jobs:
           context: .
           file: docker/selfhost-static.Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/recipesage-selfhost-static:food-dev
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/recipesage-selfhost-static:food-dev
+            ghcr.io/${{ github.repository_owner }}/recipesage-selfhost-static:sha-${{ github.sha }}
           cache-from: type=gha,scope=food-dev-static
           cache-to: type=gha,mode=max,scope=food-dev-static
